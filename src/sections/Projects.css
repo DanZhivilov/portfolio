@@ -267,6 +267,19 @@
 }
 
 /* ---------- pinned layout ---------- */
+.work__track[data-pinned='true'] .case__text {
+  position: relative;
+  isolation: isolate;
+}
+/* A soft shadow of the page colour behind the copy: particles in flight never cross the text. */
+.work__track[data-pinned='true'] .case__text::before {
+  content: '';
+  position: absolute;
+  inset: -12% -14%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(7 8 10 / 0.82), rgb(7 8 10 / 0.5) 60%, transparent);
+  pointer-events: none;
+}
 .work__track[data-pinned='true'] .case {
   position: absolute;
   inset: 0;
