@@ -69,6 +69,15 @@
           var l = q === 'ru' || q === 'en' ? q : s === 'ru' || s === 'en' ? s : /^(ru|kk|be|uk)/.test(n) ? 'ru' : 'en'
           d.lang = l
         } catch (e) {}
+        // 'particles' or 'static': decided before first paint so layouts never shift later.
+        var fx = 'static'
+        try {
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            var c = document.createElement('canvas')
+            if (c.getContext('webgl2') || c.getContext('webgl')) fx = 'particles'
+          }
+        } catch (e) {}
+        d.dataset.fx = fx
       })()
     </script>
   </head>

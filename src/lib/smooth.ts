@@ -2,6 +2,7 @@ import type Lenis from 'lenis'
 import type { gsap as GSAP } from 'gsap'
 import type { ScrollTrigger as ST } from 'gsap/ScrollTrigger'
 import { prefersReducedMotion } from './media'
+import { FIRST_CASE_SCENE, sceneState } from './scenes'
 
 export interface MotionKit {
   gsap: typeof GSAP
@@ -34,6 +35,7 @@ export function getMotion(): Promise<MotionKit> {
 export function scrollToElement(el: HTMLElement, opts: { offset?: number; immediate?: boolean } = {}): void {
   const reduced = prefersReducedMotion()
   if (lenis) {
+    lenis.start()
     lenis.scrollTo(el, { offset: opts.offset ?? 0, immediate: opts.immediate || reduced, duration: 1.2 })
   } else {
     const top = el.getBoundingClientRect().top + window.scrollY + (opts.offset ?? 0)
@@ -42,6 +44,7 @@ export function scrollToElement(el: HTMLElement, opts: { offset?: number; immedi
 }
 
 export function scrollToY(y: number, immediate = false): void {
+  lenis?.start()
   if (lenis) lenis.scrollTo(y, { immediate: immediate || prefersReducedMotion(), duration: 1.2 })
   else window.scrollTo({ top: y, behavior: immediate || prefersReducedMotion() ? 'auto' : 'smooth' })
 }
@@ -63,4 +66,17 @@ export function goToSection(id: string): void {
 export function setScrollLocked(locked: boolean): void {
   if (locked) lenis?.stop()
   else lenis?.start()
+}
+
+/** Cases live inside a pinned stage on wide screens: there, "go to case" means "scroll to its scene". */
+export function goToCase(index: number, id: string, immediate = false): void {
+  const pinned = document.querySelector('.work__track[data-pinned="true"]')
+  const y = sceneState.layout?.formScroll[FIRST_CASE_SCENE + index]
+  if (pinned && y !== undefined) {
+    scrollToY(y, immediate)
+    const article = document.getElementById(`work-${id}`)
+    if (article) focusSection(article)
+  } else {
+    goToSection(`work-${id}`)
+  }
 }

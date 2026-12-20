@@ -1,10 +1,9 @@
-import { useCallback } from 'react'
 import { copy } from '../content/copy'
 import { projects } from '../content/projects'
 import { useI18n } from '../lib/i18n'
 import { useReducedMotion, useWide } from '../lib/media'
-import { FIRST_CASE_SCENE, sceneState } from '../lib/scenes'
-import { goToSection, scrollToY } from '../lib/smooth'
+import { FIRST_CASE_SCENE } from '../lib/scenes'
+import { goToCase } from '../lib/smooth'
 import { useActiveScene } from '../lib/useActiveScene'
 import { ProjectCase } from './ProjectCase'
 import './Projects.css'
@@ -17,14 +16,7 @@ export function Projects() {
   const scene = useActiveScene()
   const active = Math.min(projects.length - 1, Math.max(0, scene - FIRST_CASE_SCENE))
 
-  const goToCase = useCallback(
-    (i: number, immediate = false) => {
-      const y = sceneState.layout?.formScroll[FIRST_CASE_SCENE + i]
-      if (pinned && y !== undefined) scrollToY(y, immediate)
-      else goToSection(`work-${projects[i]?.id}`)
-    },
-    [pinned],
-  )
+  const goTo = (i: number, immediate = false) => goToCase(i, projects[i]?.id ?? '', immediate)
 
   return (
     <section id="work" className="work section" aria-labelledby="work-title">
@@ -41,7 +33,7 @@ export function Projects() {
                 href={`#work-${p.id}`}
                 onClick={(e) => {
                   e.preventDefault()
-                  goToCase(i)
+                  goTo(i)
                 }}
               >
                 <span className="mono" aria-hidden="true">
@@ -76,7 +68,7 @@ export function Projects() {
               scene={FIRST_CASE_SCENE + i}
               pinned={pinned}
               active={i === active}
-              onFocusCase={(idx) => goToCase(idx, true)}
+              onFocusCase={(idx) => goTo(idx, true)}
             />
           ))}
           {pinned && (
@@ -87,7 +79,7 @@ export function Projects() {
                     <button
                       type="button"
                       aria-current={i === active ? 'true' : undefined}
-                      onClick={() => goToCase(i)}
+                      onClick={() => goTo(i)}
                     >
                       {String(i + 1).padStart(2, '0')} {p.name}
                       <span className="work__index-dash" aria-hidden="true">

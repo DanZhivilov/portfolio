@@ -71,7 +71,9 @@ html[data-particles='on'] .hero__name {
   align-items: flex-start;
   gap: 22px;
 }
-.hero__status-short {
+.hero__status-short,
+.hero__company-role,
+.hero__scroll-short {
   display: none;
 }
 .hero__role {
@@ -127,11 +129,21 @@ html[data-particles='on'] .hero__name {
   }
   .hero__name {
     font-size: min(16vw, 15vh);
+    margin: 2vh 0;
+  }
+  .hero__company-role {
+    display: inline;
   }
   .hero__bottom {
     flex-direction: column;
     align-items: stretch;
-    gap: 28px;
+    gap: 24px;
+  }
+  .hero__intro {
+    gap: 16px;
+  }
+  .hero__role {
+    font-size: 26px;
   }
   .hero__status-long {
     display: none;
@@ -144,7 +156,7 @@ html[data-particles='on'] .hero__name {
     justify-content: space-between;
     align-items: center;
   }
-  .hero__aside > .mono {
+  .hero__aside > p.mono {
     display: none;
   }
   .hero__company {
@@ -152,6 +164,14 @@ html[data-particles='on'] .hero__name {
     font-family: var(--font-mono);
     font-weight: 400;
     letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg-2);
     margin: 0;
+  }
+  .hero__scroll .hero__scroll-long {
+    display: none;
+  }
+  .hero__scroll .hero__scroll-short {
+    display: inline;
   }
 }

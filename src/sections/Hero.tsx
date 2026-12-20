@@ -74,6 +74,9 @@ export function Hero() {
         <div className="hero__aside">
           <p className="mono">{t(copy.hero.coLabel)}</p>
           <a className="hero__company" href="https://fixycrm.app" target="_blank" rel="noreferrer">
+            <span className="hero__company-role" aria-hidden="true">
+              Co-CEO ·{' '}
+            </span>
             FixyCRM
             <span className="sr-only"> ({t(copy.a11y.external)})</span>
           </a>
@@ -85,7 +88,11 @@ export function Hero() {
               goToSection('about')
             }}
           >
-            {t(copy.hero.scroll)} <span aria-hidden="true">↓</span>
+            <span className="hero__scroll-long">{t(copy.hero.scroll)}</span>
+            <span className="hero__scroll-short" aria-hidden="true">
+              {t(copy.hero.scrollShort)}
+            </span>{' '}
+            <span aria-hidden="true">↓</span>
           </a>
         </div>
       </div>

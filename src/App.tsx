@@ -32,6 +32,10 @@ export function App() {
   const reduced = useReducedMotion()
   const [webgl] = useState(supportsWebGL)
   const particlesAllowed = webgl && !reduced
+
+  useEffect(() => {
+    document.documentElement.dataset.fx = particlesAllowed ? 'particles' : 'static'
+  }, [particlesAllowed])
   const [intro, setIntro] = useState(shouldShowIntro)
   const [load3D, setLoad3D] = useState(false)
   const paletteOpen = usePaletteOpen()
@@ -48,6 +52,12 @@ export function App() {
   useEffect(() => {
     if (paletteOpen) setPaletteLoaded(true)
   }, [paletteOpen])
+
+  // Warm the palette chunk so the first ⌘K opens instantly.
+  useEffect(() => {
+    const id = window.setTimeout(() => void import('./components/CommandPalette'), 2500)
+    return () => window.clearTimeout(id)
+  }, [])
 
   // Smooth scroll + scroll triggers, and the scroll → scene mapping for the 3D layer.
   useEffect(() => {

@@ -392,3 +392,31 @@
     font-size: 13px;
   }
 }
+
+/* Without particles (reduced motion, no WebGL) the visuals would be empty boxes: drop them. */
+html[data-fx='static'] .case__visual {
+  display: none;
+}
+html[data-fx='static'] .work__track:not([data-pinned='true']) .case {
+  grid-template-columns: minmax(0, 1fr);
+}
+html[data-fx='static'] .work__track:not([data-pinned='true']) .case[data-side='right'] .case__text {
+  order: 0;
+}
+html[data-fx='static'] .work__track:not([data-pinned='true']) .case__text {
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 640px) {
+  .case__visual {
+    font-size: 10px;
+    letter-spacing: 0.03em;
+  }
+  .case__visual--kanban .vlabel--center {
+    width: 19%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.25;
+  }
+}

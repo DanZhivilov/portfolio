@@ -5,7 +5,7 @@ import { projects } from '../content/projects'
 import type { Localized } from '../content/types'
 import { copyText } from '../lib/clipboard'
 import { useI18n } from '../lib/i18n'
-import { goToSection, setScrollLocked } from '../lib/smooth'
+import { goToCase, goToSection, setScrollLocked } from '../lib/smooth'
 import { setPaletteOpen, usePaletteOpen } from '../lib/ui'
 import './CommandPalette.css'
 
@@ -50,11 +50,14 @@ export default function CommandPalette() {
     }
     return [
       { id: 'work', name: 'work', hint: c.work, run: nav('work') },
-      ...projects.map<Command>((p) => ({
+      ...projects.map<Command>((p, i) => ({
         id: `open-${p.id}`,
         name: `open ${p.id}`,
         hint: { en: `${c.open.en}: ${p.name}`, ru: `${c.open.ru}: ${p.name}` },
-        run: nav(`work-${p.id}`),
+        run: () => {
+          setPaletteOpen(false)
+          goToCase(i, p.id)
+        },
       })),
       { id: 'about', name: 'about', hint: c.about, run: nav('about') },
       { id: 'stack', name: 'stack', hint: c.stack, run: nav('stack') },
