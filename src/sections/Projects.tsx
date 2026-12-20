@@ -20,7 +20,7 @@ export function Projects() {
 
   return (
     <section id="work" className="work section" aria-labelledby="work-title">
-      <header className="work__head">
+      <header className="work__head" data-scene-hold="1">
         <p className="section-label">{t(copy.work.label)}</p>
         <h2 id="work-title" className="work__title">
           {t(copy.work.title)}

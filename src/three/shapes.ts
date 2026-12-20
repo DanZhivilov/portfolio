@@ -144,7 +144,7 @@ function name(ctx: GenContext, rand: Rand): Float32Array {
       g.font = `${style.fontWeight} ${size}px ${style.fontFamily}`
       g.textAlign = 'center'
       g.textBaseline = 'middle'
-      if ('letterSpacing' in g) (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${size * -0.035}px`
+      if ('letterSpacing' in g) (g as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = style.letterSpacing
       for (const line of lines) {
         const lr = line.getBoundingClientRect()
         const text = (line.textContent ?? '').toUpperCase()

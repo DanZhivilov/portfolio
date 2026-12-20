@@ -46,7 +46,7 @@ export default function ParticleLayer() {
   const paletteOpen = usePaletteOpen()
   const running = visible && !paletteOpen
 
-  const count = tier === 'high' ? 15000 : 3600
+  const count = tier === 'high' ? 15000 : 5200
   const onReady = useCallback(() => {
     setReady(true)
     setParticlesOn(true)

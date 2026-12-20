@@ -26,6 +26,8 @@ export interface SceneLayout {
   anchored: boolean[]
   /** Target rect in viewport px at formation time; null = whole viewport. */
   rects: (Rect | null)[]
+  /** Scroll position until which scene i holds before morphing on (a `data-scene-hold` block). */
+  holdUntil: number[]
   /** Monotonic id so consumers know when to regenerate. */
   version: number
 }
@@ -91,7 +93,16 @@ export function measureScenes(): void {
   }
 
   version += 1
-  sceneState.layout = { viewport: { w: vw, h: vh }, formScroll, anchored, rects, version }
+  // A block marked data-scene-hold="i" keeps scene i in place until it starts leaving the screen.
+  const holdUntil = formScroll.map((f) => f)
+  document.querySelectorAll<HTMLElement>('[data-scene-hold]').forEach((el) => {
+    const i = Number(el.dataset.sceneHold)
+    const next = formScroll[i + 1]
+    if (next === undefined) return
+    const bottom = el.getBoundingClientRect().bottom + scrollY
+    holdUntil[i] = Math.min(next - vh * 0.35, Math.max(formScroll[i] ?? 0, bottom - vh * 0.75))
+  })
+  sceneState.layout = { viewport: { w: vw, h: vh }, formScroll, anchored, rects, holdUntil, version }
   updateScene(scrollY)
   layoutListeners.forEach((l) => l())
 }
@@ -112,8 +123,9 @@ export function updateScene(scrollY: number): void {
       if (scrollY >= a && scrollY < b) {
         // Each change plays out within most of one screen of scroll, starting at once:
         // the formation dissolves as soon as the reader moves on, not halfway down.
-        const span = Math.min(b - a, layout.viewport.h * 0.85)
-        scene = span > 0 ? i + Math.min(1, (scrollY - a) / span) : i + 1
+        const start = Math.max(a, layout.holdUntil[i] ?? a)
+        const span = Math.min(b - start, layout.viewport.h * 0.85)
+        scene = span > 0 ? i + Math.min(1, Math.max(0, (scrollY - start) / span)) : i + 1
         break
       }
     }
