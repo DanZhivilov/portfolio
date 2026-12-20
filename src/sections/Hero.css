@@ -1,0 +1,157 @@
+.hero {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding-top: calc(var(--header-h) + 36px);
+  padding-bottom: clamp(28px, 6vh, 56px);
+}
+
+.hero__meta {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hero__meta--left {
+  grid-column: 1;
+  justify-self: start;
+}
+.hero__meta--right {
+  grid-column: 1;
+  justify-self: end;
+  text-align: right;
+}
+.hero__routing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+/* The DOM name is the source of truth. Particles sample this exact box, then the text goes transparent. */
+.hero__name {
+  grid-row: 2;
+  grid-column: 1;
+  align-self: center;
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 4vh 0;
+  font-size: min(13.6vw, 23vh);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--fg);
+  transition: color 900ms ease;
+  user-select: text;
+}
+.hero__line {
+  display: block;
+  white-space: nowrap;
+}
+html[data-particles='on'] .hero__name {
+  color: transparent;
+}
+
+.hero__bottom {
+  grid-row: 3;
+  grid-column: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+}
+.hero__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+.hero__status-short {
+  display: none;
+}
+.hero__role {
+  max-width: 18ch;
+  font-size: clamp(26px, 2.4vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+}
+.hero__role span {
+  color: var(--fg-2);
+}
+@media (min-width: 821px) {
+  .hero__role {
+    max-width: 24ch;
+  }
+}
+
+.hero__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 4px;
+}
+.hero__company {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  margin-bottom: 22px;
+  transition: color var(--dur-1) ease;
+}
+.hero__scroll {
+  padding: 6px 0;
+  transition: color var(--dur-1) ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero__company:hover,
+  .hero__scroll:hover {
+    color: var(--accent);
+  }
+}
+
+@media (max-width: 820px) {
+  .hero {
+    padding-top: calc(var(--header-h) + 20px);
+  }
+  .hero__meta--right {
+    display: none;
+  }
+  .hero__routing {
+    display: none;
+  }
+  .hero__name {
+    font-size: min(16vw, 15vh);
+  }
+  .hero__bottom {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 28px;
+  }
+  .hero__status-long {
+    display: none;
+  }
+  .hero__status-short {
+    display: inline;
+  }
+  .hero__aside {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .hero__aside > .mono {
+    display: none;
+  }
+  .hero__company {
+    font-size: 15px;
+    font-family: var(--font-mono);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    margin: 0;
+  }
+}

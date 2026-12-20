@@ -1,0 +1,112 @@
+.stack {
+  padding-top: clamp(120px, 18vh, 200px);
+  padding-bottom: clamp(80px, 12vh, 140px);
+}
+.stack__title {
+  margin-top: 20px;
+  font-size: clamp(40px, 5.4vw, 84px);
+  font-weight: 650;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+
+.marquee {
+  display: grid;
+  gap: 6px;
+  margin: clamp(48px, 8vh, 88px) calc(var(--pad) * -1) 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee__row {
+  display: flex;
+  width: max-content;
+  animation: marquee 48s linear infinite;
+}
+.marquee__row[data-dir='rev'] {
+  animation-direction: reverse;
+  animation-duration: 56s;
+}
+.marquee__row[data-dir='rev'] li {
+  color: transparent;
+  -webkit-text-stroke: 1px var(--fg-2);
+}
+.marquee__track {
+  display: flex;
+  flex: none;
+}
+.marquee__track li {
+  display: flex;
+  align-items: center;
+  font-size: clamp(44px, 7vw, 112px);
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.marquee__sep {
+  display: inline-block;
+  margin: 0 0.35em;
+  font-size: 0.4em;
+  color: var(--accent);
+  -webkit-text-stroke: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .marquee:hover .marquee__row {
+    animation-play-state: paused;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.stack__groups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: clamp(56px, 9vh, 96px);
+}
+.stack__group {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.stack__group ul {
+  margin-top: 14px;
+  display: grid;
+  gap: 6px;
+  font-size: 16px;
+}
+
+@media (max-width: 960px) {
+  .stack__groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 520px) {
+  .stack__groups {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+/* Reduced motion: the marquee becomes a still, wrapping cloud. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    mask-image: none;
+    margin-inline: 0;
+  }
+  .marquee__row {
+    animation: none;
+    width: auto;
+  }
+  .marquee__track {
+    flex-wrap: wrap;
+  }
+  .marquee__track + .marquee__track {
+    display: none;
+  }
+  .marquee__track li {
+    font-size: clamp(28px, 4vw, 56px);
+  }
+}

@@ -1,0 +1,213 @@
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--header-h);
+  padding-inline: var(--pad);
+  background: linear-gradient(to bottom, rgb(7 8 10 / 0.85), rgb(7 8 10 / 0));
+  pointer-events: none;
+}
+.header > * {
+  pointer-events: auto;
+}
+
+.logo {
+  justify-self: start;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  padding: 6px 2px;
+}
+.logo__dot {
+  color: var(--accent);
+}
+
+.nav ul {
+  display: flex;
+  gap: 4px;
+}
+.nav__link {
+  display: inline-block;
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--fg-2);
+  border-radius: 999px;
+  transition: color var(--dur-1) ease;
+}
+.nav__link[aria-current='true'] {
+  color: var(--fg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav__link:hover {
+    color: var(--fg);
+  }
+}
+
+.header__right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.lang {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--fg-2);
+}
+.lang__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.lang__btn {
+  padding: 8px 6px;
+  color: var(--fg-2);
+  transition: color var(--dur-1) ease;
+}
+.lang__btn[aria-pressed='true'] {
+  color: var(--fg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lang__btn:hover {
+    color: var(--fg);
+  }
+}
+
+.kbd {
+  height: 30px;
+  min-width: 38px;
+  padding: 0 9px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: rgb(14 16 19 / 0.8);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--fg-2);
+  transition:
+    color var(--dur-1) ease,
+    border-color var(--dur-1) ease,
+    transform var(--dur-1) var(--ease-out);
+}
+.kbd:active {
+  transform: scale(0.96);
+}
+@media (hover: hover) and (pointer: fine) {
+  .kbd:hover {
+    color: var(--fg);
+    border-color: var(--fg-2);
+  }
+}
+
+.burger {
+  display: none;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+.burger span {
+  width: 20px;
+  height: 1.5px;
+  background: var(--fg);
+  border-radius: 2px;
+}
+
+@media (max-width: 820px) {
+  :root {
+    --header-h: 68px;
+  }
+  .header {
+    grid-template-columns: 1fr auto;
+  }
+  .nav,
+  .kbd {
+    display: none;
+  }
+  .header__right {
+    gap: 6px;
+  }
+  .burger {
+    display: flex;
+  }
+}
+
+/* Mobile menu: native <dialog> gives focus trap, Esc and inert background for free. */
+.menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0 var(--pad) calc(var(--pad) + env(safe-area-inset-bottom));
+  border: 0;
+  background: var(--bg);
+  color: var(--fg);
+  display: none;
+  flex-direction: column;
+}
+.menu[open] {
+  display: flex;
+  animation: menu-in 280ms var(--ease-out);
+}
+.menu::backdrop {
+  background: var(--bg);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+.menu__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: var(--header-h);
+}
+.menu__close {
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  font-size: 18px;
+}
+.menu__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6vh;
+}
+.menu__link {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 8px 0;
+  font-size: clamp(40px, 12vw, 64px);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+.menu__bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.menu__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
