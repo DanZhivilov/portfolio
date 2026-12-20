@@ -402,6 +402,6 @@ export const shapeOpacity: Record<ShapeId, number> = {
   question: 1,
   shelf: 1,
   nfc: 1,
-  orbit: 0.45,
+  orbit: 0.38,
   burst: 0.8,
 }

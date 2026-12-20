@@ -30,7 +30,7 @@ export function Header() {
   const active = sectionForScene(useActiveScene())
   const [menuOpen, setMenuOpen] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
-  const [mac] = useState(isMac)
+  const [mac] = useState(() => typeof navigator === 'undefined' || isMac())
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -67,8 +67,9 @@ export function Header() {
 
   return (
     <header className="header">
-      <a href="#top" className="logo" onClick={go('top')} aria-label={t(copy.hero.name)}>
+      <a href="#top" className="logo" onClick={go('top')}>
         dz<span className="logo__dot">.</span>
+        <span className="sr-only"> {t(copy.hero.name)}</span>
       </a>
 
       <nav className="nav" aria-label={t(copy.a11y.nav)}>
@@ -94,10 +95,10 @@ export function Header() {
           type="button"
           className="kbd"
           onClick={togglePalette}
-          aria-label={t(copy.a11y.palette)}
           aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'}
         >
           {mac ? '⌘K' : 'Ctrl K'}
+          <span className="sr-only">: {t(copy.a11y.palette)}</span>
         </button>
         <button
           type="button"

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { copy } from '../content/copy'
 import { stackGroups } from '../content/stack'
 import { useI18n } from '../lib/i18n'
@@ -10,6 +11,7 @@ const rows = [all.slice(0, half), all.slice(half)]
 /** Marquee rows are decoration (aria-hidden); the grouped list below is the content. */
 export function Stack() {
   const { t } = useI18n()
+  const [paused, setPaused] = useState(false)
   return (
     <section id="stack" className="stack section" data-scene="7" aria-labelledby="stack-title">
       <p className="section-label">{t(copy.stack.label)}</p>
@@ -17,7 +19,16 @@ export function Stack() {
         {t(copy.stack.title)}
       </h2>
 
-      <div className="marquee" aria-hidden="true">
+      <button
+        type="button"
+        className="marquee__toggle mono"
+        aria-pressed={paused}
+        onClick={() => setPaused((p) => !p)}
+      >
+        <span aria-hidden="true">{paused ? '▶' : '❚❚'}</span>
+        <span className="sr-only">{paused ? t(copy.stack.play) : t(copy.stack.pause)}</span>
+      </button>
+      <div className="marquee" aria-hidden="true" data-paused={paused} translate="no">
         {rows.map((row, r) => (
           <div key={r} className="marquee__row" data-dir={r % 2 ? 'rev' : 'fwd'}>
             {[0, 1].map((copyIdx) => (

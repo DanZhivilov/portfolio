@@ -161,6 +161,7 @@
 }
 .menu[open] {
   display: flex;
+  overscroll-behavior: contain;
   animation: menu-in 280ms var(--ease-out);
 }
 .menu::backdrop {

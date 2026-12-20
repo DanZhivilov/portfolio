@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: 'IT'; src: url('../node_modules/@fontsource-variable/inter-tight/files/inter-tight-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'JB'; src: url('../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  html, body { margin: 0; background: #07080a; }
+  #stage { position: relative; width: 1200px; height: 630px; overflow: hidden; background: radial-gradient(60% 55% at 50% 48%, rgba(198,255,58,.07), transparent 70%), #07080a; }
+  canvas { position: absolute; inset: 0; }
+  .m { position: absolute; font: 400 15px/1.6 JB; letter-spacing: .06em; text-transform: uppercase; color: #8a8f98; }
+  .tl { left: 48px; top: 40px; } .tr { right: 48px; top: 40px; text-align: right; }
+  .bl { left: 48px; bottom: 44px; font: 500 30px/1.15 IT; letter-spacing: -.03em; text-transform: none; color: #edeef0; }
+  .bl span { color: #8a8f98; }
+  .br { right: 48px; bottom: 48px; text-align: right; }
+  .logo { font: 700 30px/1 IT; letter-spacing: -.04em; color: #edeef0; text-transform: none; }
+  .logo i { font-style: normal; color: #c6ff3a; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #c6ff3a; margin-right: 8px; box-shadow: 0 0 10px #c6ff3a; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="2400" height="1260" style="width:1200px;height:630px"></canvas>
+  <div class="m tl"><span class="logo">dz<i>.</i></span></div>
+  <div class="m tr">Pavlodar, KZ<br />Co-founder &amp; Co-CEO · FixyCRM</div>
+  <div class="m bl">Full-Stack &amp; AI Developer.<br /><span>I turn noisy signals into products.</span></div>
+  <div class="m br"><span class="dot"></span>Available for products &amp; collabs</div>
+</div>
+<script>
+  document.fonts.load('800 100px IT').then(() => {
+    const W = 1200, H = 630, S = 2
+    const c = document.getElementById('c').getContext('2d')
+    c.scale(S, S)
+    // Signals
+    let seed = 7
+    const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
+    for (let i = 0; i < 70; i++) {
+      const a = r() * Math.PI * 2, d1 = 180 + r() * 600, len = 50 + r() * 160
+      const x = W / 2 + Math.cos(a) * d1, y = H / 2 + Math.sin(a) * d1
+      const x2 = W / 2 + Math.cos(a) * (d1 + len), y2 = H / 2 + Math.sin(a) * (d1 + len)
+      const lime = r() < 0.4
+      const g = c.createLinearGradient(x2, y2, x, y)
+      g.addColorStop(0, 'rgba(0,0,0,0)')
+      g.addColorStop(1, lime ? 'rgba(198,255,58,.55)' : 'rgba(140,145,152,.4)')
+      c.strokeStyle = g; c.lineWidth = 1
+      c.beginPath(); c.moveTo(x2, y2); c.lineTo(x, y); c.stroke()
+      c.fillStyle = lime ? '#c6ff3a' : '#9aa0a8'
+      c.beginPath(); c.arc(x, y, 2.2, 0, Math.PI * 2); c.fill()
+    }
+    // Name as particles
+    const off = document.createElement('canvas'); off.width = W; off.height = H
+    const o = off.getContext('2d')
+    o.fillStyle = '#fff'; o.textAlign = 'center'; o.textBaseline = 'middle'
+    o.font = '800 150px IT'; o.letterSpacing = '-5px'
+    o.fillText('DANIIL', W / 2, 238); o.fillText('ZHIVILOV', W / 2, 378)
+    const data = o.getImageData(0, 0, W, H).data
+    const step = 4.2
+    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+      if (data[((y | 0) * W + (x | 0)) * 4 + 3] > 128) {
+        const lime = r() < 0.08
+        const jx = (r() - .5) * 1.6, jy = (r() - .5) * 1.6
+        c.fillStyle = lime ? '#c6ff3a' : `rgba(237,238,240,${0.45 + r() * 0.55})`
+        c.beginPath(); c.arc(x + jx, y + jy, lime ? 1.7 : 1.1 + r() * 0.6, 0, Math.PI * 2); c.fill()
+      }
+    }
+    document.body.dataset.done = '1'
+  })
+</script>
+</body>
+</html>

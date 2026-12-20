@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m } from 'motion/react'
 import { copy } from '../content/copy'
 import { contacts } from '../content/contacts'
 import { useI18n } from '../lib/i18n'
@@ -25,7 +25,7 @@ export function Contact() {
   const time = useLocalTime()
   const [state, setState] = useState<CopyState>('idle')
   const timer = useRef(0)
-  const [mac] = useState(isMac)
+  const [mac] = useState(() => typeof navigator === 'undefined' || isMac())
 
   const onCopy = async () => {
     const ok = await copyText(contacts.telegram.handle)
@@ -62,7 +62,7 @@ export function Contact() {
             </a>
             <button type="button" className="contact__copy mono" onClick={onCopy} data-state={state}>
               <AnimatePresence mode="popLayout" initial={false}>
-                <motion.span
+                <m.span
                   key={state}
                   initial={{ opacity: 0, y: 6, filter: 'blur(2px)' }}
                   animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
@@ -70,7 +70,7 @@ export function Contact() {
                   transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
                 >
                   {copyLabel}
-                </motion.span>
+                </m.span>
               </AnimatePresence>
             </button>
             <span className="sr-only" role="status">

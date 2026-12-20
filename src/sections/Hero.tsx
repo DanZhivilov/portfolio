@@ -54,7 +54,7 @@ export function Hero() {
         <p aria-hidden="true">52.28°N 76.97°E</p>
       </div>
 
-      <h1 id="hero-name" className="hero__name" data-shape-target="0">
+      <h1 id="hero-name" className="hero__name" data-shape-target="0" translate="no">
         <span className="hero__line">{first}</span> <span className="hero__line">{rest.join(' ')}</span>
       </h1>
 
@@ -89,7 +89,7 @@ export function Hero() {
             }}
           >
             <span className="hero__scroll-long">{t(copy.hero.scroll)}</span>
-            <span className="hero__scroll-short" aria-hidden="true">
+            <span className="hero__scroll-short">
               {t(copy.hero.scrollShort)}
             </span>{' '}
             <span aria-hidden="true">↓</span>

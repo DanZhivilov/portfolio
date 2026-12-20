@@ -11,6 +11,7 @@ interface I18n {
 const I18nContext = createContext<I18n | null>(null)
 
 function initialLang(): Locale {
+  if (typeof document === 'undefined') return 'en' // prerender
   // index.html already resolved ?lang → localStorage → navigator before first paint.
   const fromDoc = document.documentElement.lang
   return (LOCALES as readonly string[]).includes(fromDoc) ? (fromDoc as Locale) : 'en'

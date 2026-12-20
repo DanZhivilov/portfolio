@@ -55,6 +55,13 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
+a,
+button,
+input {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   margin: 0;
   min-height: 100svh;
@@ -162,6 +169,7 @@ button {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--fg-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .dot {
@@ -275,6 +283,34 @@ button.pill:active {
 .placeholder {
   color: var(--accent);
   font-family: var(--font-mono);
+}
+
+/* Before the app mounts: hide the English prerender for other languages,
+   and cover the page on a first visit so the intro doesn't flash content first. */
+html.pre-hide #root {
+  visibility: hidden;
+}
+.pre-cover {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  place-items: center;
+  background: var(--bg);
+  /* Never trap the page if JavaScript fails. */
+  animation: pre-cover-out 0s linear 4s forwards;
+}
+.pre-cover p {
+  width: min(320px, 70vw);
+  padding-bottom: 14px;
+}
+html[data-intro='1'] .pre-cover {
+  display: grid;
+}
+@keyframes pre-cover-out {
+  to {
+    visibility: hidden;
+  }
 }
 
 /* Fixed particle layer: under content, never catches input. */

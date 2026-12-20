@@ -78,11 +78,24 @@
           }
         } catch (e) {}
         d.dataset.fx = fx
+        // The prerendered markup is English: other languages wait for the app instead of flashing.
+        if (d.lang !== 'en') d.classList.add('pre-hide')
+        try {
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('intro-seen'))
+            d.dataset.intro = '1'
+        } catch (e) {}
       })()
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <div class="pre-cover mono" aria-hidden="true"><p>[ 0000 ] <span data-en="signals incoming" data-ru="входящие сигналы">signals incoming</span></p></div>
+    <script>
+      ;(function () {
+        var s = document.querySelector('.pre-cover [data-en]')
+        if (s && document.documentElement.lang === 'ru') s.textContent = s.getAttribute('data-ru')
+      })()
+    </script>
     <noscript>
       <div style="padding:40px;font:16px/1.5 system-ui;color:#EDEEF0;background:#07080A">
         <h1>Daniil Zhivilov</h1>

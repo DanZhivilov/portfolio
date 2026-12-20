@@ -100,6 +100,8 @@ export const copy = {
   stack: {
     label: { en: '(03) — Stack', ru: '(03) — Стек' },
     title: { en: 'Tools I ship with', ru: 'Чем я делаю продукты' },
+    pause: { en: 'Pause the moving list', ru: 'Остановить бегущую строку' },
+    play: { en: 'Resume the moving list', ru: 'Запустить бегущую строку' },
     groups: {
       product: { en: 'Product & frontend', ru: 'Продукт и фронтенд' },
       backend: { en: 'Backend & data', ru: 'Бэкенд и данные' },

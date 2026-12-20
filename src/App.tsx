@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { MotionConfig } from 'motion/react'
+import { LazyMotion, MotionConfig, domAnimation } from 'motion/react'
 import { copy } from './content/copy'
 import { Header } from './components/Header'
 import { Hero } from './sections/Hero'
@@ -19,7 +19,7 @@ const ParticleLayer = lazy(() => import('./three/ParticleLayer'))
 const CommandPalette = lazy(() => import('./components/CommandPalette'))
 
 function shouldShowIntro(): boolean {
-  if (prefersReducedMotion()) return false
+  if (typeof window === 'undefined' || prefersReducedMotion()) return false
   try {
     return !sessionStorage.getItem('intro-seen')
   } catch {
@@ -30,12 +30,17 @@ function shouldShowIntro(): boolean {
 export function App() {
   const { t, lang } = useI18n()
   const reduced = useReducedMotion()
-  const [webgl] = useState(supportsWebGL)
+  const [webgl] = useState(() => typeof window !== 'undefined' && supportsWebGL())
   const particlesAllowed = webgl && !reduced
 
   useEffect(() => {
     document.documentElement.dataset.fx = particlesAllowed ? 'particles' : 'static'
   }, [particlesAllowed])
+
+  // The app has replaced the prerendered markup: show it.
+  useEffect(() => {
+    document.documentElement.classList.remove('pre-hide')
+  }, [])
   const [intro, setIntro] = useState(shouldShowIntro)
   const [load3D, setLoad3D] = useState(false)
   const paletteOpen = usePaletteOpen()
@@ -111,11 +116,13 @@ export function App() {
     } catch {
       /* ignore */
     }
+    delete document.documentElement.dataset.intro
     window.setTimeout(() => setIntro(false), 800)
   }, [])
 
   return (
     <MotionConfig reducedMotion="user">
+      <LazyMotion features={domAnimation} strict>
       <a className="skip-link" href="#main">
         {t(copy.a11y.skip)}
       </a>
@@ -144,6 +151,7 @@ export function App() {
           onDone={finishIntro}
         />
       )}
+      </LazyMotion>
     </MotionConfig>
   )
 }

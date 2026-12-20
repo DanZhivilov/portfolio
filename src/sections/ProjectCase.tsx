@@ -59,7 +59,7 @@ export function ProjectCase({ project: p, index, total, scene, pinned, active, o
           {t(copy.work.caseOf)} {num} / {String(total).padStart(2, '0')}
           {p.flagship && <span className="case__flag"> · {t(copy.work.flagship)}</span>} · {t(p.kind)}
         </p>
-        <h3 id={titleId} className="case__title">
+        <h3 id={titleId} className="case__title" translate="no">
           {p.name}
         </h3>
         <p className="case__tagline">{t(p.tagline)}</p>

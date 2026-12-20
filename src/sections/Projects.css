@@ -228,7 +228,7 @@
   letter-spacing: 0.02em;
 }
 .vlabel--caption s {
-  color: var(--fg-dim);
+  color: var(--fg-2);
 }
 .vlabel__accent,
 .vlabel--accent {

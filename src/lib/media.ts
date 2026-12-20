@@ -17,7 +17,7 @@ function subscribeQuery(query: string): Subscribe {
 }
 
 export function useMediaQuery(query: string): boolean {
-  return useSyncExternalStore(subscribeQuery(query), () => window.matchMedia(query).matches)
+  return useSyncExternalStore(subscribeQuery(query), () => window.matchMedia(query).matches, () => false)
 }
 
 export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'

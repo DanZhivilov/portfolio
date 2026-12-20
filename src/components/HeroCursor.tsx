@@ -1,5 +1,5 @@
 import { useEffect, useState, type RefObject } from 'react'
-import { motion, useMotionValue, useSpring } from 'motion/react'
+import { m, useMotionValue, useSpring } from 'motion/react'
 import { FINE_POINTER, useMediaQuery, useReducedMotion } from '../lib/media'
 import { useParticlesOn } from '../lib/ui'
 import './HeroCursor.css'
@@ -50,7 +50,7 @@ export function HeroCursor({ root, label }: { root: RefObject<HTMLElement | null
 
   if (!fine || reduced) return null
   return (
-    <motion.div
+    <m.div
       className="hero-cursor"
       aria-hidden="true"
       style={{ x: sx, y: sy }}
@@ -58,6 +58,6 @@ export function HeroCursor({ root, label }: { root: RefObject<HTMLElement | null
       data-pressed={pressed}
     >
       <span>{label}</span>
-    </motion.div>
+    </m.div>
   )
 }

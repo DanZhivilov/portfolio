@@ -19,6 +19,7 @@ export function usePaletteOpen(): boolean {
       return () => listeners.delete(l)
     },
     () => paletteOpen,
+    () => false,
   )
 }
 
@@ -42,5 +43,6 @@ export function useParticlesOn(): boolean {
       return () => particleListeners.delete(l)
     },
     () => particlesOn,
+    () => false,
   )
 }

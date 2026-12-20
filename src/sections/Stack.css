@@ -10,6 +10,41 @@
   letter-spacing: -0.05em;
 }
 
+.stack {
+  position: relative;
+}
+.marquee__toggle {
+  position: absolute;
+  right: var(--pad);
+  margin-top: clamp(48px, 8vh, 88px);
+  transform: translateY(-140%);
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line-2);
+  border-radius: 50%;
+  font-size: 11px;
+  letter-spacing: 0;
+  color: var(--fg-2);
+  transition:
+    color var(--dur-1) ease,
+    border-color var(--dur-1) ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .marquee__toggle:hover {
+    color: var(--fg);
+    border-color: var(--fg-2);
+  }
+}
+.marquee[data-paused='true'] .marquee__row {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee__toggle {
+    display: none;
+  }
+}
+
 .marquee {
   display: grid;
   gap: 6px;
