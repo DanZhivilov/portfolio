@@ -150,9 +150,9 @@ export function Particles({ count, size, dim, interactive, anchor, follow, onRea
       pair.current = k
     }
 
-    // Hold each formation around its scroll point, morph in between.
+    // The morph starts with the first pixel of scroll: dissolve, then rebuild.
     const f = s - k
-    const mix = Math.min(1, Math.max(0, (f - 0.18) / 0.64))
+    const mix = Math.min(1, Math.max(0, (f - 0.04) / 0.92))
     const eased = mix * mix * (3 - 2 * mix)
     const idA = SHAPES[k] ?? 'noise'
     const idB = SHAPES[kb] ?? 'noise'

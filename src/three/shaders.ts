@@ -56,20 +56,19 @@ void main() {
   // Always alive: a slow breathing drift.
   p.xy += vec2(sin(uTime * 0.55 + aRand.y * 20.0), cos(uTime * 0.45 + aRand.z * 20.0)) * 1.4;
 
-  // Cursor wipes: particles under a fresh trail scatter along the stroke,
-  // then drift back as the trail fades.
+  // Cursor washes: what lies under a fresh stroke dissolves and slides out of
+  // the channel (never ahead of the cursor), then drifts home as the stroke fades.
+  float wash = 0.0;
   if (uTrailOn > 0.5) {
     vec2 uv = p.xy / uViewport + 0.5;
     vec3 tr = texture2D(uTrail, uv).rgb;
-    float wipe = clamp(tr.b * 1.5, 0.0, 1.0);
-    if (wipe > 0.002) {
-      vec2 dir = (tr.rg - 0.5) * 2.0;
-      vec2 side = vec2(-dir.y, dir.x);
-      float spread = aRand.y * 2.0 - 1.0;
-      float reach = 90.0 + 260.0 * aRand.z;
-      float w = wipe * wipe * (3.0 - 2.0 * wipe);
-      p.xy += (dir * (0.6 + aRand.x) + side * spread * 0.9 + wander.xy * 0.5) * reach * w;
-      p.z += (aRand.y - 0.3) * 320.0 * w;
+    float w = smoothstep(0.0, 1.0, tr.b);
+    if (w > 0.002) {
+      vec2 away = (tr.rg - 0.5) * 2.0;
+      float reach = 26.0 + 58.0 * aRand.z;
+      p.xy += (away * reach + wander.xy * (10.0 + 22.0 * aRand.y)) * w;
+      p.z += (aRand.y - 0.5) * 90.0 * w;
+      wash = w;
     }
   }
 
@@ -82,7 +81,8 @@ void main() {
 
   vAccent = accent;
   vShade = aRand.z;
-  vAlpha = 0.55 + 0.45 * aRand.x;
+  // Washed particles fade to a faint dust; a few stay bright at the edge of the stroke.
+  vAlpha = (0.55 + 0.45 * aRand.x) * (1.0 - wash * (0.92 - 0.5 * step(0.8, aRand.w)));
 }
 `
 

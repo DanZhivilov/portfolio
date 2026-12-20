@@ -79,13 +79,26 @@ export function App() {
     window.addEventListener('scroll', onScroll, { passive: true })
     const ro = new ResizeObserver(remeasure)
     ro.observe(document.body)
-    window.addEventListener('resize', remeasure)
+    // Phones fire 'resize' every time the address bar slides in or out during a scroll.
+    // Rebuilding every formation then is what made scrolling stutter: only react to real changes.
+    let lastW = window.innerWidth
+    let lastH = window.innerHeight
+    const onResize = () => {
+      const w = window.innerWidth
+      const h = window.innerHeight
+      const toolbarOnly = w === lastW && Math.abs(h - lastH) < 160
+      if (toolbarOnly && window.matchMedia('(pointer: coarse)').matches) return
+      lastW = w
+      lastH = h
+      remeasure()
+    }
+    window.addEventListener('resize', onResize)
     void document.fonts.ready.then(remeasure)
     remeasure()
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', remeasure)
+      window.removeEventListener('resize', onResize)
       ro.disconnect()
     }
   }, [])

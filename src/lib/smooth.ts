@@ -20,6 +20,7 @@ export function getMotion(): Promise<MotionKit> {
   kit ??= (async () => {
     const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')])
     gsap.registerPlugin(ScrollTrigger)
+    ScrollTrigger.config({ ignoreMobileResize: true })
     if (!prefersReducedMotion()) {
       const { default: LenisCtor } = await import('lenis')
       lenis = new LenisCtor({ autoRaf: false, anchors: false, lerp: 0.11 })

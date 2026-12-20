@@ -110,7 +110,10 @@ export function updateScene(scrollY: number): void {
       const a = f[i] ?? 0
       const b = f[i + 1] ?? 0
       if (scrollY >= a && scrollY < b) {
-        scene = b > a ? i + (scrollY - a) / (b - a) : i + 1
+        // Each change plays out within most of one screen of scroll, starting at once:
+        // the formation dissolves as soon as the reader moves on, not halfway down.
+        const span = Math.min(b - a, layout.viewport.h * 0.85)
+        scene = span > 0 ? i + Math.min(1, (scrollY - a) / span) : i + 1
         break
       }
     }

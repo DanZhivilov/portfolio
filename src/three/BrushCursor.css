@@ -1,0 +1,59 @@
+/* The native cursor hides only while the brush is mounted (desktop, particles on). */
+html[data-brush='on'],
+html[data-brush='on'] * {
+  cursor: none !important;
+}
+html[data-brush='on'] input,
+html[data-brush='on'] textarea {
+  cursor: text !important;
+}
+
+.brush {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.brush[data-visible='true'] {
+  opacity: 1;
+}
+
+.brush__ring,
+.brush__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  translate: -50% -50%;
+}
+.brush__ring {
+  border: 1px solid rgb(236 238 240 / 0.28);
+  transition:
+    scale 260ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+.brush__dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  transition: scale 200ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.brush[data-down='true'] .brush__ring {
+  scale: 1.5;
+  border-color: rgb(198 255 58 / 0.5);
+}
+
+/* Over something clickable: a small solid pointer. */
+.brush[data-over='link'] .brush__ring {
+  scale: 0.3;
+  border-color: var(--accent);
+  background: rgb(198 255 58 / 0.14);
+}
+.brush[data-over='link'] .brush__dot {
+  scale: 1.4;
+}

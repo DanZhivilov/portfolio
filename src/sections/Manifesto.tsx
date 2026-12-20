@@ -23,7 +23,8 @@ export function Manifesto() {
       if (cancelled) return
       const ctx = gsap.context(() => {
         const els = text.querySelectorAll<HTMLElement>('.mw')
-        const trigger = { trigger: text, start: 'top 78%', end: 'bottom 45%', scrub: 0.6 }
+        const touch = window.matchMedia('(pointer: coarse)').matches
+        const trigger = { trigger: text, start: 'top 78%', end: 'bottom 45%', scrub: touch ? true : 0.5 }
         gsap.fromTo(
           els,
           { color: '#60656f' },

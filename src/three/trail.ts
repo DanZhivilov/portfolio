@@ -1,12 +1,15 @@
 import * as THREE from 'three'
 
-const COLS = 128
-const ROWS = 80
+const COLS = 160
+const ROWS = 100
+/** Brush radius in CSS px; the cursor ring matches it. */
+export const BRUSH = 62
 
 /**
- * Cursor trail as a small texture over the viewport. Each cell keeps how hard it
- * was "wiped" (B) and in which direction (RG). The particle shader scatters
- * whatever lies under a fresh trail; as the trail fades, particles fly home.
+ * Cursor brush as a small texture over the viewport. Each cell keeps how hard it
+ * was washed (B) and the way out of the stroke (RG). The particle shader dissolves
+ * whatever lies under a fresh stroke and nudges it aside; as the stroke fades,
+ * particles drift home.
  * Pure function of time and pointer: no per-particle state on the CPU.
  */
 export class Trail {
@@ -47,7 +50,7 @@ export class Trail {
 
   update(dt: number, vw: number, vh: number) {
     const n = COLS * ROWS
-    const decay = Math.exp(-dt * 1.15)
+    const decay = Math.exp(-dt * 0.9)
     let max = 0
     if (this.active) {
       for (let i = 0; i < n; i++) {
@@ -67,12 +70,12 @@ export class Trail {
       const dy = pt.y - prev.y
       const dist = Math.hypot(dx, dy)
       if (dist < 0.5) continue
-      // Faster strokes wipe harder; a resting cursor does nothing.
-      const strength = Math.min(1, 0.55 + dist / 40)
-      const radius = this.pressed ? 160 : 115
-      const dirX = dx / dist
-      const dirY = -dy / dist // world y is up
-      const steps = Math.max(1, Math.ceil(dist / (radius * 0.35)))
+      // Same brush at any speed: the wash follows the cursor exactly.
+      const strength = 1.6
+      const radius = this.pressed ? BRUSH * 1.5 : BRUSH
+      const dirX = 0
+      const dirY = 0
+      const steps = Math.max(1, Math.ceil(dist / (radius * 0.2)))
       for (let s = 1; s <= steps; s++) {
         const sx = prev.x + (dx * s) / steps
         const sy = prev.y + (dy * s) / steps
@@ -105,14 +108,18 @@ export class Trail {
         const v = (y - cy) / ry
         const d = u * u + v * v
         if (d >= 1) continue
-        const f = (1 - Math.sqrt(d)) ** 2 * strength
+        const r = Math.sqrt(d)
+        const f = Math.min(1, (1 - r) * 2.2) * strength
         const i = y * COLS + x
         const cur = this.power[i] ?? 0
-        if (f > cur) this.power[i] = f
-        // Blend direction toward the stroke, weighted by this stamp.
-        const w = Math.min(1, f * 1.5)
-        this.vx[i] = (this.vx[i] ?? 0) * (1 - w) + dx * w
-        this.vy[i] = (this.vy[i] ?? 0) * (1 - w) + dy * w
+        if (f <= cur) continue
+        this.power[i] = f
+        // Out of the brush, away from its centre: the stroke opens a clean channel.
+        const ox = r > 1e-3 ? u / r : dx
+        const oy = r > 1e-3 ? v / r : dy
+        const w = cur < 0.05 ? 1 : 0.35
+        this.vx[i] = (this.vx[i] ?? 0) * (1 - w) + ox * Math.min(1, r * 1.4) * w
+        this.vy[i] = (this.vy[i] ?? 0) * (1 - w) + oy * Math.min(1, r * 1.4) * w
       }
     }
     this.active = true
