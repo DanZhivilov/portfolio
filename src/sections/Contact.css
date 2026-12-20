@@ -87,17 +87,6 @@
   grid-area: 1 / 1;
 }
 
-.contact__email {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 12px 20px;
-  border: 1px dashed var(--line-2);
-  border-radius: 16px;
-}
-.contact__email a {
-  color: var(--fg);
-}
 
 .contact__links {
   display: flex;

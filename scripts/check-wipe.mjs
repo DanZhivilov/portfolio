@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core'
+const [url, out] = process.argv.slice(2)
+const browser = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal'] })
+const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage()
+const logs = []
+page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && logs.push(m.text()))
+await page.goto(url, { waitUntil: 'networkidle' })
+await page.waitForTimeout(3500)
+await page.mouse.move(380, 330)
+for (let i = 0; i <= 30; i++) await page.mouse.move(380 + i * 22, 330 + Math.sin(i / 3) * 120, { steps: 2 })
+await page.waitForTimeout(120)
+await page.screenshot({ path: `${out}-a.png` })
+await page.waitForTimeout(2500)
+await page.screenshot({ path: `${out}-b.png` })
+console.log(logs.join('\n') || 'no console errors')
+await browser.close()

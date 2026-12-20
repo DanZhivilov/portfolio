@@ -44,7 +44,6 @@ export const copy = {
     coLabel: { en: 'Co-founder & Co-CEO', ru: 'Кофаундер и Co-CEO' },
     scroll: { en: 'Scroll to route signals', ru: 'Листайте, чтобы проложить маршрут' },
     scrollShort: { en: 'Scroll', ru: 'Вниз' },
-    cursor: { en: 'Drag', ru: 'Тяни' },
   },
   manifesto: {
     label: { en: '(01) — Manifesto', ru: '(01) — Манифест' },
@@ -121,8 +120,6 @@ export const copy = {
     copy: { en: 'Copy', ru: 'Копировать' },
     copied: { en: 'Copied', ru: 'Скопировано' },
     copyFailed: { en: 'Copy failed: select the text', ru: 'Не скопировалось: выделите текст' },
-    emailLabel: { en: 'Email', ru: 'Почта' },
-    emailPlaceholder: { en: '[email]', ru: '[email]' },
     response: {
       en: 'I usually reply within a day.',
       ru: 'Обычно отвечаю в течение дня.',

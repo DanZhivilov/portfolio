@@ -78,15 +78,6 @@ export function Contact() {
             </span>
           </div>
 
-          <div className="contact__email">
-            <span className="mono">{t(copy.contact.emailLabel)}</span>
-            {contacts.email ? (
-              <a href={`mailto:${contacts.email}`}>{contacts.email}</a>
-            ) : (
-              <span className="placeholder">{t(copy.contact.emailPlaceholder)}</span>
-            )}
-          </div>
-
           <ul className="contact__links">
             <li>
               <a className="btn btn--accent" href={contacts.telegram.href} target="_blank" rel="noreferrer">

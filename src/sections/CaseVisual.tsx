@@ -41,16 +41,27 @@ export function CaseVisual({ shape, scene }: { shape: ShapeId; scene: number }) 
         </>
       )}
 
-      {shape === 'question' &&
-        tutor.lines.map((l) => (
-          <span
-            key={l.label.en}
-            className="vlabel"
-            style={{ left: pct(tutor.linesX), top: `calc(${pct(l.y)} - 30px)` }}
-          >
-            {t(l.label)}
-          </span>
-        ))}
+      {shape === 'question' && (
+        <>
+          <div className="vcard vcard--tutor">
+            <span className="vcard__meta">{t(tutor.input.meta)}</span>
+            <span className="vcard__text" translate="no">
+              {tutor.input.task}
+            </span>
+            <span className="vcard__route vcard__route--inline">{t(tutor.input.verdict)}</span>
+          </div>
+          {tutor.lines.map((l) => (
+            <span key={l.label.en}>
+              <span className="vlabel" style={{ left: pct(tutor.linesX), top: `calc(${pct(l.y)} - 30px)` }}>
+                {t(l.label)}
+              </span>
+              <span className="vsnippet" style={{ left: pct(tutor.linesX), top: `calc(${pct(l.y)} + 16px)` }}>
+                {t(l.text)}
+              </span>
+            </span>
+          ))}
+        </>
+      )}
 
       {shape === 'shelf' && (
         <span className="vlabel vlabel--caption">

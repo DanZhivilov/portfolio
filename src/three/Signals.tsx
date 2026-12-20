@@ -9,10 +9,11 @@ interface Props {
   /** -1: signals fly in (hero). 1: they fly out (contact). */
   dir: -1 | 1
   scene: number
+  anchor: boolean
 }
 
 /** Streaks with glowing heads. One geometry, drawn twice: as lines and as head dots. */
-export function Signals({ count, dir, scene }: Props) {
+export function Signals({ count, dir, scene, anchor }: Props) {
   const pixelRatio = useThree((s) => s.viewport.dpr)
 
   const geometry = useMemo(() => {
@@ -85,7 +86,7 @@ export function Signals({ count, dir, scene }: Props) {
     const vh = layout.viewport.h
     const cx = rect ? rect.x + rect.w / 2 - vw / 2 : 0
     const cy = rect ? vh / 2 - (rect.y + rect.h / 2) : 0
-    const offset = layout.anchored[scene] ? sceneState.scroll - (layout.formScroll[scene] ?? 0) : 0
+    const offset = anchor && layout.anchored[scene] ? sceneState.scroll - (layout.formScroll[scene] ?? 0) : 0
     for (const m of [lineMat, pointMat]) {
       const u = m.uniforms
       u.uTime!.value = state.clock.elapsedTime

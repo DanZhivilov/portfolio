@@ -12,9 +12,9 @@ uniform float uOffsetA;
 uniform float uOffsetB;
 uniform float uSpinA;
 uniform float uSpinB;
-uniform vec2 uMouse;
-uniform float uMouseForce;
-uniform float uMouseRadius;
+uniform sampler2D uTrail;
+uniform vec2 uViewport;
+uniform float uTrailOn;
 uniform float uSize;
 uniform float uPixelRatio;
 uniform float uCamZ;
@@ -56,12 +56,22 @@ void main() {
   // Always alive: a slow breathing drift.
   p.xy += vec2(sin(uTime * 0.55 + aRand.y * 20.0), cos(uTime * 0.45 + aRand.z * 20.0)) * 1.4;
 
-  // Cursor pushes particles out of the way.
-  vec2 d = p.xy - uMouse;
-  float dist = length(d);
-  float push = (1.0 - smoothstep(0.0, uMouseRadius, dist)) * uMouseForce;
-  p.xy += (d / max(dist, 0.001)) * push * 64.0;
-  p.z += push * 50.0;
+  // Cursor wipes: particles under a fresh trail scatter along the stroke,
+  // then drift back as the trail fades.
+  if (uTrailOn > 0.5) {
+    vec2 uv = p.xy / uViewport + 0.5;
+    vec3 tr = texture2D(uTrail, uv).rgb;
+    float wipe = clamp(tr.b * 1.5, 0.0, 1.0);
+    if (wipe > 0.002) {
+      vec2 dir = (tr.rg - 0.5) * 2.0;
+      vec2 side = vec2(-dir.y, dir.x);
+      float spread = aRand.y * 2.0 - 1.0;
+      float reach = 90.0 + 260.0 * aRand.z;
+      float w = wipe * wipe * (3.0 - 2.0 * wipe);
+      p.xy += (dir * (0.6 + aRand.x) + side * spread * 0.9 + wander.xy * 0.5) * reach * w;
+      p.z += (aRand.y - 0.3) * 320.0 * w;
+    }
+  }
 
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;

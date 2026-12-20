@@ -92,6 +92,7 @@ export function ProjectCase({ project: p, index, total, scene, pinned, active, o
               </ul>
             </dd>
           </div>
+          {p.metrics.length > 0 && (
           <div>
             <dt>{t(copy.work.result)}</dt>
             <dd>
@@ -105,6 +106,7 @@ export function ProjectCase({ project: p, index, total, scene, pinned, active, o
               </ul>
             </dd>
           </div>
+          )}
         </dl>
 
         <div className="case__links">

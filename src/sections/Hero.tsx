@@ -3,7 +3,6 @@ import { copy } from '../content/copy'
 import { useI18n } from '../lib/i18n'
 import { goToSection } from '../lib/smooth'
 import { useReducedMotion } from '../lib/media'
-import { HeroCursor } from '../components/HeroCursor'
 import './Hero.css'
 
 /** Counts incoming "signals" while the hero is on screen: a quiet sign the page is alive. */
@@ -96,7 +95,6 @@ export function Hero() {
           </a>
         </div>
       </div>
-      <HeroCursor root={sectionRef} label={t(copy.hero.cursor)} />
     </section>
   )
 }

@@ -42,12 +42,42 @@ export const city = {
   caption: { en: 'Pavlodar · routing, illustrative', ru: 'Павлодар · маршрутизация, иллюстрация' },
 }
 
+/** The tutor's real output format (from the repo README): a wrong answer in, three parts out. */
 export const tutor = {
-  glyph: { x: 0.02, y: 0.08, w: 0.42, h: 0.84 },
+  glyph: { x: 0.02, y: 0.26, w: 0.4, h: 0.7 },
+  input: {
+    meta: { en: 'Student’s answer', ru: 'Ответ ученика' },
+    task: '1/3 + 1/4 = 2/7',
+    verdict: { en: '✕ wrong: the tutor explains, doesn’t solve', ru: '✕ ошибка: репетитор объясняет, а не решает' },
+  },
   lines: [
-    { y: 0.3, len: 0.42, label: { en: 'diagnosis', ru: 'диагноз' } },
-    { y: 0.5, len: 0.34, label: { en: '2–4 hints', ru: '2–4 подсказки' } },
-    { y: 0.7, len: 0.26, label: { en: 'check question', ru: 'проверочный вопрос' } },
+    {
+      y: 0.3,
+      len: 0.42,
+      label: { en: 'diagnosis', ru: 'диагноз' },
+      text: {
+        en: 'You added the numerators and the denominators separately.',
+        ru: 'Ты сложил отдельно числители и знаменатели.',
+      },
+    },
+    {
+      y: 0.56,
+      len: 0.34,
+      label: { en: 'hints, 2–4', ru: 'подсказки, 2–4' },
+      text: {
+        en: 'Fractions add only with a common denominator…',
+        ru: 'Дроби складываются только с общим знаменателем…',
+      },
+    },
+    {
+      y: 0.82,
+      len: 0.26,
+      label: { en: 'check question', ru: 'проверочный вопрос' },
+      text: {
+        en: 'What would 1/2 + 1/2 be with your method?',
+        ru: 'Сколько будет 1/2 + 1/2 твоим способом?',
+      },
+    },
   ],
   linesX: 0.52,
 }

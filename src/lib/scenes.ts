@@ -72,6 +72,12 @@ export function measureScenes(): void {
       continue
     }
     const tr = target.getBoundingClientRect()
+    if (tr.width === 0 || tr.height === 0) {
+      // Hidden target (e.g. case visuals on phones): form in the middle of the viewport.
+      anchored.push(false)
+      rects.push(null)
+      continue
+    }
     const sticky = target.closest<HTMLElement>('[data-sticky]')
     if (sticky && getComputedStyle(sticky).position === 'sticky') {
       // Pinned layout: while the scene is formed, the sticky box sits at top: 0.

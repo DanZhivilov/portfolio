@@ -259,6 +259,29 @@
   letter-spacing: -0.01em;
   color: var(--fg);
 }
+.vsnippet {
+  position: absolute;
+  width: 46%;
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--fg);
+}
+.vcard.vcard--tutor {
+  left: 0;
+  top: 0;
+  min-width: 300px;
+}
+.vcard--tutor .vcard__text {
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+.vcard .vcard__route--inline {
+  position: static;
+  font-size: 11.5px;
+}
 .vcard__route {
   color: var(--accent);
   position: absolute;
@@ -378,10 +401,9 @@
   .work__track:not([data-pinned='true']) .case[data-side='right'] .case__text {
     order: 0;
   }
+  /* Phones: the formation fills the background instead of a box that scrolls. */
   .work__track:not([data-pinned='true']) .case__visual {
-    order: -1;
-    height: min(86vw, 400px);
-    margin-top: 28px;
+    display: none;
   }
 }
 

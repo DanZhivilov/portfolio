@@ -2,8 +2,19 @@
 import { chromium } from 'playwright-core'
 const [url] = process.argv.slice(2)
 const headed = process.argv.includes('--headed')
+const mobile = process.argv.includes('--mobile')
 const browser = await chromium.launch({ channel: 'chrome', headless: !headed, args: ['--use-angle=metal', '--enable-gpu-rasterization', '--ignore-gpu-blocklist'] })
-const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 })).newPage()
+const page = await (
+  await browser.newContext(
+    mobile
+      ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true }
+      : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 },
+  )
+).newPage()
+if (mobile) {
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+}
 await page.goto(url, { waitUntil: 'networkidle' })
 await page.waitForTimeout(3500)
 const gpu = await page.evaluate(() => {

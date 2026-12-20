@@ -2,27 +2,38 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import type { Locale } from '../content/types'
-import { SHAPES, onLayout, sceneState } from '../lib/scenes'
+import { FIRST_CASE_SCENE, SHAPES, onLayout, sceneState } from '../lib/scenes'
+import { projects } from '../content/projects'
+
+const CASES = projects.length
 import { particleFragment, particleVertex } from './shaders'
 import { generateShape, shapeOpacity, spinning } from './shapes'
+import { Trail } from './trail'
 
 interface Props {
   count: number
   size: number
-  /** Narrow screens: formations sit behind text, so they stay a little quieter. */
+  /** Opacity of the case formations: on phones they sit behind text, so they stay quiet. */
   dim: number
+  /** Cursor wipes the particles (fine pointers only). */
+  interactive: boolean
+  /** Formations follow their DOM element while scrolling. Off on phones: touch scrolling
+   *  runs off the main thread, so a canvas chasing it always lags a frame behind. */
+  anchor: boolean
+  /** How quickly the morph follows the scroll. Lower = softer. */
+  follow: number
   onReady: () => void
 }
 
 const damp = (a: number, b: number, lambda: number, dt: number) => a + (b - a) * (1 - Math.exp(-lambda * dt))
 
-export function Particles({ count, size, dim, onReady }: Props) {
+export function Particles({ count, size, dim, interactive, anchor, follow, onReady }: Props) {
   const camera = useThree((s) => s.camera)
   const pixelRatio = useThree((s) => s.viewport.dpr)
   const shapes = useRef<Float32Array[] | null>(null)
   const pair = useRef(-1)
   const smoothScene = useRef(sceneState.scene)
-  const pointer = useRef({ x: 1e5, y: 1e5, force: 0, target: 0, radius: 150, targetRadius: 150 })
+  const trail = useMemo(() => new Trail(), [])
   const readyFired = useRef(false)
 
   const geometry = useMemo(() => {
@@ -51,24 +62,25 @@ export function Particles({ count, size, dim, onReady }: Props) {
           uOffsetB: { value: 0 },
           uSpinA: { value: 0 },
           uSpinB: { value: 0 },
-          uMouse: { value: new THREE.Vector2(1e5, 1e5) },
-          uMouseForce: { value: 0 },
-          uMouseRadius: { value: 150 },
+          uTrail: { value: trail.texture },
+          uViewport: { value: new THREE.Vector2(1, 1) },
+          uTrailOn: { value: interactive ? 1 : 0 },
           uSize: { value: size },
           uPixelRatio: { value: 1 },
           uCamZ: { value: 1000 },
           uOpacity: { value: 0 },
         },
       }),
-    [size],
+    [size, trail, interactive],
   )
 
   useEffect(
     () => () => {
       geometry.dispose()
       material.dispose()
+      trail.dispose()
     },
-    [geometry, material],
+    [geometry, material, trail],
   )
 
   // (Re)build every formation whenever the page layout changes.
@@ -95,24 +107,15 @@ export function Particles({ count, size, dim, onReady }: Props) {
     }
   }, [count])
 
-  // Pointer in world units (1 unit = 1 px at z = 0).
+  // Cursor trail: only for a mouse or trackpad. Touch keeps the page calm.
   useEffect(() => {
-    const p = pointer.current
+    if (!interactive) return
     const move = (e: PointerEvent) => {
-      p.x = e.clientX - window.innerWidth / 2
-      p.y = window.innerHeight / 2 - e.clientY
-      p.target = 1
+      if (e.pointerType === 'mouse' || e.pointerType === 'pen') trail.move(e.clientX, e.clientY)
     }
-    const leave = () => {
-      p.target = 0
-    }
-    const down = () => {
-      p.targetRadius = 240
-    }
-    const up = (e: PointerEvent) => {
-      p.targetRadius = 150
-      if (e.pointerType !== 'mouse') p.target = 0
-    }
+    const down = () => trail.press(true)
+    const up = () => trail.press(false)
+    const leave = () => trail.leave()
     window.addEventListener('pointermove', move, { passive: true })
     window.addEventListener('pointerdown', down, { passive: true })
     window.addEventListener('pointerup', up, { passive: true })
@@ -123,7 +126,7 @@ export function Particles({ count, size, dim, onReady }: Props) {
       window.removeEventListener('pointerup', up)
       document.documentElement.removeEventListener('pointerleave', leave)
     }
-  }, [])
+  }, [interactive, trail])
 
   useFrame((state, delta) => {
     const layout = sceneState.layout
@@ -133,7 +136,7 @@ export function Particles({ count, size, dim, onReady }: Props) {
     const u = material.uniforms
     const last = list.length - 1
 
-    smoothScene.current = damp(smoothScene.current, sceneState.scene, 7, dt)
+    smoothScene.current = damp(smoothScene.current, sceneState.scene, follow, dt)
     const s = Math.min(last, Math.max(0, smoothScene.current))
     const k = Math.min(last, Math.floor(s))
     const kb = Math.min(last, k + 1)
@@ -157,20 +160,22 @@ export function Particles({ count, size, dim, onReady }: Props) {
     const time = state.clock.elapsedTime
     u.uTime!.value = time
     u.uMix!.value = mix
-    u.uOffsetA!.value = layout.anchored[k] ? sceneState.scroll - (layout.formScroll[k] ?? 0) : 0
-    u.uOffsetB!.value = layout.anchored[kb] ? sceneState.scroll - (layout.formScroll[kb] ?? 0) : 0
+    u.uChaos!.value = anchor ? 1 : 0.55
+    u.uOffsetA!.value = anchor && layout.anchored[k] ? sceneState.scroll - (layout.formScroll[k] ?? 0) : 0
+    u.uOffsetB!.value = anchor && layout.anchored[kb] ? sceneState.scroll - (layout.formScroll[kb] ?? 0) : 0
     u.uSpinA!.value = spinning[idA] ? time * 0.16 : 0
     u.uSpinB!.value = spinning[idB] ? time * 0.16 : 0
-    const opacity = shapeOpacity[idA] + (shapeOpacity[idB] - shapeOpacity[idA]) * eased
-    const caseDim = k >= 2 && kb <= 6 ? dim : 1
-    u.uOpacity!.value = damp(u.uOpacity!.value as number, opacity * caseDim, 4, dt)
+    // Case formations sit behind text on phones: dim them individually, so the
+    // fade happens across the morph instead of snapping at a scene boundary.
+    const isCase = (i: number) => i >= FIRST_CASE_SCENE && i < FIRST_CASE_SCENE + CASES
+    const opA = shapeOpacity[idA] * (isCase(k) ? dim : 1)
+    const opB = shapeOpacity[idB] * (isCase(kb) ? dim : 1)
+    u.uOpacity!.value = damp(u.uOpacity!.value as number, opA + (opB - opA) * eased, 4, dt)
 
-    const p = pointer.current
-    p.force = damp(p.force, p.target, 5, dt)
-    p.radius = damp(p.radius, p.targetRadius, 8, dt)
-    ;(u.uMouse!.value as THREE.Vector2).set(p.x, p.y)
-    u.uMouseForce!.value = p.force
-    u.uMouseRadius!.value = p.radius
+    if (interactive) {
+      trail.update(dt, layout.viewport.w, layout.viewport.h)
+      ;(u.uViewport!.value as THREE.Vector2).set(layout.viewport.w, layout.viewport.h)
+    }
     u.uPixelRatio!.value = pixelRatio
     u.uCamZ!.value = camera.position.z
 

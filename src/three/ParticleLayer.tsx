@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
 import type { PerspectiveCamera } from 'three'
-import { deviceTier, WIDE } from '../lib/media'
+import { deviceTier, FINE_POINTER, WIDE } from '../lib/media'
 import { setParticlesOn, usePaletteOpen } from '../lib/ui'
 import { Particles } from './Particles'
 import { Signals } from './Signals'
@@ -37,13 +37,15 @@ function usePageVisible(): boolean {
 export default function ParticleLayer() {
   const [tier] = useState(deviceTier)
   const [wide] = useState(() => window.matchMedia(WIDE).matches)
+  const [fine] = useState(() => window.matchMedia(FINE_POINTER).matches)
+  const phone = !wide || !fine
   const [ready, setReady] = useState(false)
   const [dpr, setDpr] = useState(tier === 'high' ? 1.75 : 1.5)
   const visible = usePageVisible()
   const paletteOpen = usePaletteOpen()
   const running = visible && !paletteOpen
 
-  const count = tier === 'high' ? 15000 : 6000
+  const count = tier === 'high' ? 15000 : 4500
   const onReady = useCallback(() => {
     setReady(true)
     setParticlesOn(true)
@@ -66,9 +68,17 @@ export default function ParticleLayer() {
           onDecline={() => setDpr((d) => Math.max(1, d - 0.5))}
           onIncline={() => setDpr((d) => Math.min(tier === 'high' ? 1.75 : 1.5, d + 0.25))}
         />
-        <Signals count={tier === 'high' ? 130 : 50} dir={-1} scene={0} />
-        <Particles count={count} size={tier === 'high' ? 2.6 : 2.4} dim={wide ? 1 : 0.85} onReady={onReady} />
-        <Signals count={tier === 'high' ? 110 : 45} dir={1} scene={8} />
+        <Signals count={tier === 'high' ? 130 : 40} dir={-1} scene={0} anchor={!phone} />
+        <Particles
+          count={count}
+          size={tier === 'high' ? 2.6 : 2.3}
+          dim={phone ? 0.32 : 1}
+          interactive={!phone}
+          anchor={!phone}
+          follow={phone ? 3.2 : 7}
+          onReady={onReady}
+        />
+        <Signals count={tier === 'high' ? 110 : 36} dir={1} scene={8} anchor={!phone} />
       </Canvas>
     </div>
   )
