@@ -64,7 +64,6 @@ export const projects: readonly Project[] = [
     metrics: [
       { value: '11', label: { en: 'city departments in routing', ru: 'отделов города в маршрутизации' } },
       { value: 'RU · KK · EN', label: { en: 'interface languages', ru: 'языка интерфейса' } },
-      { value: null, label: { en: 'hackathon result', ru: 'итог хакатона' } },
     ],
     links: [
       {
@@ -143,7 +142,6 @@ export const projects: readonly Project[] = [
     metrics: [
       { value: '1.4 MB', label: { en: 'app size', ru: 'размер приложения' } },
       { value: '0%', label: { en: 'CPU when idle', ru: 'CPU в простое' } },
-      { value: null, label: { en: 'installs', ru: 'установок' } },
     ],
     links: [
       {
